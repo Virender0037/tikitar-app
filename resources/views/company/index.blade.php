@@ -1,0 +1,115 @@
+@extends('layouts.app')
+
+@section('content')
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="mb-6">
+        <div class="flex justify-between items-center">
+            <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate">
+                Companies
+            </h2>
+            <x-button href="{{ route('admin.companies.create') }}" variant="primary">
+                <x-icon name="plus" size="4" class="mr-2" />
+                Add Company
+            </x-button>
+        </div>
+    </div>
+
+    @if(session('success'))
+        <div class="rounded-md bg-green-50 p-4 mb-6">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <x-icon name="success" class="text-green-400" />
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm font-medium text-green-800">
+                        {{ session('success') }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    <div class="bg-white shadow rounded-lg overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Name
+                    </th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Description
+                    </th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        City
+                    </th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        State
+                    </th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Zip
+                    </th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Status
+                    </th>
+                    <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Actions
+                    </th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                @forelse($companies as $company)
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+							{{ $company->name ?? 'N/A' }}
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-500">
+                            {{ Str::limit($company->description, 50) }}
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-500">
+                            {{ Str::limit($company->city, 50) }}
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-500">
+                            {{ Str::limit($company->state, 50) }}
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-500">
+                            {{ Str::limit($company->zip, 50) }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <span class="px-2 py-1 text-xs rounded-full {{ $company->status == 'active' ? 'bg-green-200 text-green-800' : 'bg-red-200 text-red-800' }}">
+                                {{ ucfirst($company->status) }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <x-table-actions :actions="[
+                                [
+                                    'route' => route('admin.companies.edit', $company),
+                                    'title' => 'Edit Company',
+                                    'icon' => 'edit'
+                                ],
+                                [
+                                    'route' => route('admin.companies.destroy', $company),
+                                    'title' => 'Delete Company',
+                                    'icon' => 'delete',
+                                    'method' => 'DELETE',
+                                    'form' => true,
+                                    'confirm' => 'Are you sure you want to delete this company?'
+                                ]
+                            ]" />
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="4" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
+                            No Company found. Click "Add Company" to create one.
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-4">
+        {{ $companies->links() }}
+    </div>
+</div>
+@endsection 

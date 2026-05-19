@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    
+    <link rel="stylesheet" href="assets/app.css?as">
+
+    <title>Tikitar</title>
+  </head>
+  <body>
+   
+        <main>
+
+            <header>
+                <nav class="navbar navbar-expand-lg  ">
+                    <div class="container-fluid">
+                      <a class="menu" href="#"><img src="assets/bar.svg" alt=""></a>
+                      
+                      <div class="profile-wraper">
+                        <div class="profile-details">
+                          <div class="profile-name">Good Morning, <span>Hardik</span></div>
+                          <div class="profile-date">it’s Monday, April 20, 2025</div>
+                        </div>
+                        <div class="profile-img">
+                          <img src="assets/profile-pic.jpg" alt="">
+                        </div>
+                      </div>
+                      
+                    </div>
+                  </nav>
+                  
+
+            </header>
+            <div class="app-content">
+               
+              <h3 class="title-1 mb-3">Add Meeting</h3>
+              <form action="">
+
+                <div class="mb-3 d-flex align-items-center gap-2" >
+                 
+                  <select class="form-select"  placeholder="Company Name">
+                    <option selected>Company Name</option>
+                    <option value="1">Tikitar</option>
+                    <option value="2">Tikitarshell</option>
+                    <option value="3">Tikidan</option>
+                  </select> 
+                 
+                    <a class="addmore" href="#">
+                      <span class="material-symbols-outlined">
+                        add_circle
+                        </span>
+                    </a>
+                
+                 
+
+                </div>
+                <div class="mb-3 d-flex align-items-center gap-2" >
+                 
+                  <select class="form-select"   placeholder="Contact Person">
+                    <option selected>Contact Person</option>
+                    <option value="1">Tikitar</option>
+                    <option value="2">Tikitarshell</option>
+                    <option value="3">Tikidan</option>
+                  </select>
+                  <a class="addmore" href="#">
+                    <span class="material-symbols-outlined">
+                      add_circle
+                      </span>
+                  </a>
+
+                </div>
+
+
+                <div class="mb-3">
+                 
+                  <input type="text" class="form-control"  placeholder="Contact Person Mobile">
+                </div>
+                <div class="mb-3">
+                 
+                  <input type="email" class="form-control"   placeholder="Contact Person Email">
+                </div>
+                <div class="mb-3">
+                
+                  <textarea class="form-control" id="exampleFormControlTextarea1" rows="3" placeholder="Comments"></textarea>
+                </div>
+                <div class="mb-3 d-flex justify-content-around">
+                  <span>Visited</span>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="inlineRadioOptions" id="site" value="site" checked>
+                    <label class="form-check-label" for="site">Site</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="inlineRadioOptions" id="office" value="office">
+                    <label class="form-check-label" for="office">Office</label>
+                  </div>
+                 
+                </div>
+                <div class="mb-3 uploadfilewrapper">
+                  <a href="#" class="d-flex gap-2 align-items-center justify-content-center">
+                    <img src="assets/upload.svg" alt=""><span class="scanfile">Scan/Upload Visiting Card</span>
+                  </a>
+                </div>
+
+                <div class="d-flex justify-content-center">
+
+                  <button type="submit" class="btn btn-primary">Submit</button>
+              </div>
+
+              </form>
+                
+            </div>
+
+            <footer>
+              <div class="d-flex align-items-center justify-content-center justify-content-around footer-icons">
+                <span class="material-symbols-outlined">
+                  account_circle
+                  </span>
+                <span class="material-symbols-outlined">
+                  format_list_numbered
+                  </span>
+                 
+                    <span class="material-symbols-outlined plusicon" data-bs-toggle="modal" data-bs-target="#location">
+                      add
+                      </span>
+                 
+                 
+                  <span class="material-symbols-outlined">
+                    factory
+                    </span>
+                    <span class="material-symbols-outlined">
+                      move_item
+                      </span>
+
+              </div>
+
+              <div class="modal fade" id="location" tabindex="-1" >
+                <div class="modal-dialog ">
+                  <div class="modal-content">
+                   
+                    <div class="modal-body">
+                     <div class="location-alert">
+                      Please Enable Location and allow access 
+                      all the time to add meeting.
+                     </div>  
+                     <div class="location-setting">Settings > Location > App Permission</div>
+                    </div>
+                    
+                  </div>
+                  <span class="box"></span>
+                </div>
+              </div>
+
+            </footer>
+
+           
+
+        </main>
+
+    
+
+    <!-- Option 1: Bootstrap Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+
+    <!-- Modal -->
+
+
+
+    
+  </body>
+</html>

@@ -1,0 +1,199 @@
+@extends('layouts.app')
+
+@section('content')
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="mb-6">
+        <div class="flex justify-between items-center">
+            <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate">
+                Clients
+            </h2>
+            <x-button href="{{ route('clients.create') }}" variant="primary">
+                <x-icon name="plus" size="4" class="mr-2" />
+                Add Client
+            </x-button>
+        </div>
+    </div>
+
+    @if(session('success'))
+        <div class="rounded-md bg-green-50 p-4 mb-6">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <x-icon name="success" class="text-green-400" />
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm font-medium text-green-800">
+                        {{ session('success') }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- Filters --}}
+    <div class="bg-white shadow rounded-lg p-4 mb-4">
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Date range</label>
+                <select id="rangePreset" class="block w-full rounded-md border-gray-300 focus:border-indigo-500 focus:ring-indigo-500">
+                    <option value="today">Today</option>
+                    <option value="yesterday">Yesterday</option>
+                    <option value="last7" selected>Last 7 days</option>
+                    <option value="last30">Last 30 days</option>
+                    <option value="thisMonth">This month</option>
+                    <option value="custom">Custom range</option>
+                </select>
+            </div>
+
+            <div id="customStartWrap" class="hidden">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Start</label>
+                <input type="date" id="startDate" class="block w-full rounded-md border-gray-300 focus:border-indigo-500 focus:ring-indigo-500">
+            </div>
+
+            <div id="customEndWrap" class="hidden">
+                <label class="block text-sm font-medium text-gray-700 mb-1">End</label>
+                <input type="date" id="endDate" class="block w-full rounded-md border-gray-300 focus:border-indigo-500 focus:ring-indigo-500">
+            </div>
+
+            <div>
+                <button id="applyFilters" class="inline-flex justify-center w-full px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700">
+                    Apply
+                </button>
+            </div>
+
+            <div>
+                <a id="exportCsv" href="#" class="inline-flex justify-center w-full px-4 py-2 bg-white text-gray-700 border border-gray-300 text-sm font-medium rounded-md hover:bg-gray-50">
+                    Export CSV
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white shadow rounded-lg overflow-hidden">
+        <table id="clients-table" class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">#</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Client Name</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Locations</th>
+					<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Owner</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+@endsection
+
+@push('scripts')
+<!-- jQuery DataTables (CDN) -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+
+<script>
+$(function () {
+  // ------- URLs -------
+  const dataUrl   = @json(route('clients.data'));
+  const exportUrl = @json(route('clients.export'));
+
+  // ------- Date helpers -------
+  const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const todayRange     = () => { const n = new Date(); return [fmt(n), fmt(n)]; };
+  const yesterdayRange = () => { const d = new Date(); d.setDate(d.getDate()-1); return [fmt(d), fmt(d)]; };
+  const lastNDays      = (n) => { const e=new Date(); const s=new Date(); s.setDate(s.getDate()-(n-1)); return [fmt(s), fmt(e)]; };
+  const thisMonthRange = () => { const n=new Date(); const s=new Date(n.getFullYear(), n.getMonth(), 1); return [fmt(s), fmt(n)]; };
+
+  // ------- Elements -------
+  const presetEl  = document.getElementById('rangePreset');
+  const startEl   = document.getElementById('startDate');
+  const endEl     = document.getElementById('endDate');
+  const startWrap = document.getElementById('customStartWrap');
+  const endWrap   = document.getElementById('customEndWrap');
+  const exportBtn = document.getElementById('exportCsv');
+
+  let currentStart, currentEnd;
+  [currentStart, currentEnd] = lastNDays(7);
+  startEl.value = currentStart;
+  endEl.value   = currentEnd;
+
+  function updateExportLink() {
+    const params = new URLSearchParams({ start_date: currentStart || '', end_date: currentEnd || '' });
+    exportBtn.href = `${exportUrl}?${params.toString()}`;
+  }
+
+  presetEl.addEventListener('change', () => {
+    const isCustom = presetEl.value === 'custom';
+    startWrap.classList.toggle('hidden', !isCustom);
+    endWrap.classList.toggle('hidden', !isCustom);
+
+    if (!isCustom) {
+      switch (presetEl.value) {
+        case 'today':     [currentStart, currentEnd] = todayRange(); break;
+        case 'yesterday': [currentStart, currentEnd] = yesterdayRange(); break;
+        case 'last7':     [currentStart, currentEnd] = lastNDays(7); break;
+        case 'last30':    [currentStart, currentEnd] = lastNDays(30); break;
+        case 'thisMonth': [currentStart, currentEnd] = thisMonthRange(); break;
+      }
+      startEl.value = currentStart; endEl.value = currentEnd;
+    }
+  });
+
+  // ------- DataTable -------
+  const table = $('#clients-table').DataTable({
+    processing: true,
+    serverSide: true,
+    ajax: {
+      url: dataUrl,
+      data: function (d) {
+        d.start_date = currentStart;
+        d.end_date   = currentEnd;
+      },
+      error: function (xhr) {
+        console.error('❌ AJAX error', xhr.status, xhr.responseText);
+        alert('Clients AJAX failed: ' + xhr.status);
+      }
+    },
+    columns: [
+      { data: 'id', orderable: false, searchable: false,
+        render: function (data, type, row, meta) {
+          return `<div class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${meta.row + 1 + meta.settings._iDisplayStart}</div>`;
+        }
+      },
+      { data: 'name',
+        render: function (d) { return `<div class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${d ?? ''}</div>`; }
+      },
+      { data: 'category_name',
+        render: function (d) { return `<div class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${d ?? ''}</div>`; }
+      },
+      { data: 'locations_count',
+        render: function (d) { return `<div class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${d ?? 0}</div>`; }
+      },
+	  { data: 'owner',
+		  render: function (d) {
+			return `<div class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${d ?? ''}</div>`;
+		  }
+		},
+      { data: 'action_html', orderable: false, searchable: false,
+        render: function (d) { return `<div class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">${d}</div>`; }
+      },
+      { data: 'created_at', visible: false, searchable: false } // default sort column
+    ],
+    order: [[6, 'desc']],
+    pageLength: 10,
+  });
+
+  updateExportLink();
+
+  document.getElementById('applyFilters')?.addEventListener('click', function () {
+    if (presetEl.value === 'custom' && startEl.value && endEl.value) {
+      currentStart = startEl.value;
+      currentEnd   = endEl.value;
+    }
+    table.ajax.reload();
+    updateExportLink();
+  });
+});
+</script>
+@endpush
